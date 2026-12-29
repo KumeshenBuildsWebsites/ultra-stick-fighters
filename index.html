@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Ultra Stick Fighters</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;overflow-x:hidden;background:#020617;color:#fff;font-family:Arial Black,Arial;text-align:center}
+.top{background:linear-gradient(90deg,#7c3aed,#0ea5e9,#f97316,#facc15);padding:10px}
+.top h1{margin:0;font-size:28px;text-shadow:3px 3px #000}
+.top p{margin:3px;font-family:Arial;font-weight:bold;font-size:12px}
+.bars{display:flex;gap:8px;max-width:920px;margin:auto;padding:10px}
+.fighterBar{flex:1;text-align:left}
+.fighterBar.right{text-align:right}
+.name{font-size:14px;text-shadow:2px 2px #000;margin-bottom:4px}
+.hpWrap{height:22px;background:#111827;border:3px solid #fff;border-radius:999px;overflow:hidden}
+.hp{height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#a3e635);transition:width .25s}
+#cpuHp{margin-left:auto;background:linear-gradient(90deg,#ef4444,#f97316)}
+.kiWrap{height:14px;background:#111827;border:2px solid #38bdf8;border-radius:999px;overflow:hidden;margin-top:5px}
+.ki{height:100%;width:30%;background:linear-gradient(90deg,#0ea5e9,#a855f7,#facc15);transition:width .2s}
+#cpuKi{margin-left:auto}
+.arena{position:relative;max-width:920px;height:420px;margin:auto;overflow:hidden;border-top:5px solid #fff;border-bottom:5px solid #fff;background:linear-gradient(#0f172a 0%,#312e81 42%,#7c2d12 72%,#14532d 73%,#166534 100%);touch-action:none}
+.moon{position:absolute;top:24px;right:42px;width:74px;height:74px;border-radius:50%;background:#fef9c3;box-shadow:0 0 45px #facc15}
+.mountains{position:absolute;bottom:108px;left:0;right:0;font-size:74px;letter-spacing:18px;opacity:.55;pointer-events:none}
+.ground{position:absolute;bottom:0;left:0;right:0;height:112px;background:repeating-linear-gradient(90deg,#15803d 0 60px,#14532d 60px 120px);border-top:5px solid #facc15}
+.fighter{position:absolute;bottom:92px;width:92px;height:150px;z-index:5;transition:bottom .18s;pointer-events:none}
+#player{left:70px}
+#cpu{right:70px;transform:scaleX(-1)}
+.aura{position:absolute;inset:-22px;border-radius:50%;background:radial-gradient(circle,transparent 42%,rgba(56,189,248,.75) 62%,transparent 72%);opacity:0}
+.fighter.charging .aura,.fighter.super .aura{opacity:1}
+.fighter.ultra .aura{background:radial-gradient(circle,transparent 38%,rgba(255,255,255,.95) 58%,rgba(168,85,247,.8) 68%,transparent 75%);opacity:1}
+.head{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:38px;height:38px;background:#fde68a;border:4px solid #111827;border-radius:50%;z-index:3}
+.hair{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:38px;z-index:4}
+.body{position:absolute;top:56px;left:50%;width:10px;height:58px;background:#111827;transform:translateX(-50%);border-radius:99px}
+.gi{position:absolute;top:54px;left:50%;transform:translateX(-50%);font-size:34px;z-index:2}
+.arm,.leg{position:absolute;width:9px;height:52px;background:#111827;border-radius:99px;transform-origin:top center}
+.armL{top:62px;left:28px;transform:rotate(48deg)}
+.armR{top:62px;right:28px;transform:rotate(-48deg)}
+.legL{top:108px;left:34px;transform:rotate(28deg)}
+.legR{top:108px;right:34px;transform:rotate(-28deg)}
+.fighter.punch .armR{transform:rotate(-92deg)}
+.fighter.kick .legR{transform:rotate(-92deg)}
+.fighter.hurt{filter:brightness(2) drop-shadow(0 0 18px #ef4444)}
+.blast{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#fff,#38bdf8 55%,transparent 72%);box-shadow:0 0 30px #38bdf8;z-index:7;pointer-events:none}
+.kame{position:absolute;height:44px;border-radius:999px;background:linear-gradient(90deg,#fff,#38bdf8,#2563eb);box-shadow:0 0 45px #38bdf8;z-index:7;pointer-events:none}
+.spiritBomb{position:absolute;top:28px;left:50%;transform:translateX(-50%) scale(0);width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#fff 0,#7dd3fc 35%,#2563eb 70%,transparent 72%);box-shadow:0 0 70px #38bdf8;z-index:8;opacity:0;pointer-events:none}
+.spiritBomb.on{animation:spiritCharge 1.6s ease-out forwards}
+@keyframes spiritCharge{0%{transform:translateX(-50%) scale(.1);opacity:0}30%{opacity:1}100%{transform:translateX(-50%) scale(1.15);opacity:1}}
+.msg{font-size:22px;min-height:52px;margin:10px;text-shadow:2px 2px #000}
+.controls{max-width:920px;margin:auto;padding:6px 10px 34px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pad{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+button{border:3px solid #fff;color:#fff;border-radius:16px;padding:15px 6px;font-size:15px;font-weight:900;cursor:pointer;background:linear-gradient(#334155,#111827)}
+button:active{transform:scale(.96)}
+.atk{background:linear-gradient(#ea580c,#dc2626)}
+.kiBtn{background:linear-gradient(#0ea5e9,#7c3aed)}
+.ultraBtn{background:linear-gradient(#facc15,#ea580c);color:#111827}
+.small{font-family:Arial;color:#cbd5e1;font-size:13px;line-height:1.6;padding:0 16px 40px}
+</style></head><body>
+<div class="top"><h1>🌌 ULTRA STICK FIGHTERS ⚡</h1><p>1v1 vs CPU • Charge Ki • Transform • Spirit Bomb</p></div>
+<div class="bars">
+<div class="fighterBar">
+<div class="name">🟠 YOU <span id="playerForm">Base</span></div>
+<div class="hpWrap"><div class="hp" id="playerHp"></div></div>
+<div class="kiWrap"><div class="ki" id="playerKi"></div></div>
+</div>
+<div class="fighterBar right">
+<div class="name"><span id="cpuForm">Base</span> CPU 🔵</div>
+<div class="hpWrap"><div class="hp" id="cpuHp"></div></div>
+<div class="kiWrap"><div class="ki" id="cpuKi"></div></div>
+</div>
+</div>
+<div class="arena" id="arena">
+<div class="moon"></div>
+<div class="mountains">⛰️⛰️⛰️⛰️</div>
+<div class="ground"></div>
+<div class="spiritBomb" id="spiritBomb"></div>
+<div class="fighter" id="player">
+<div class="aura"></div><div class="hair" id="playerHair">⚫</div>
+<div class="head"></div><div class="gi">🟠</div><div class="body"></div>
+<div class="arm armL"></div><div class="arm armR"></div>
+<div class="leg legL"></div><div class="leg legR"></div>
+</div>
+<div class="fighter" id="cpu">
+<div class="aura"></div><div class="hair" id="cpuHair">⚫</div>
+<div class="head"></div><div class="gi">🔵</div><div class="body"></div>
+<div class="arm armL"></div><div class="arm armR"></div>
+<div class="leg legL"></div><div class="leg legR"></div>
+</div>
+</div>
+<div class="msg" id="msg">FIGHT! Move close and punch 👊</div>
+<div class="controls">
+<div class="pad">
+<button onpointerdown="hold('left',true)" onpointerup="hold('left',false)" onpointerleave="hold('left',false)">⬅️</button>
+<button onclick="jump()">⬆️ JUMP</button>
+<button onpointerdown="hold('right',true)" onpointerup="hold('right',false)" onpointerleave="hold('right',false)">➡️</button>
+<button onpointerdown="hold('block',true)" onpointerup="hold('block',false)" onpointerleave="hold('block',false)">🛡️ BLOCK</button>
+<button onpointerdown="hold('charge',true)" onpointerup="hold('charge',false)" onpointerleave="hold('charge',false)">⚡ CHARGE</button>
+<button onclick="dash()">💨 DASH</button>
+</div>
+<div class="pad">
+<button class="atk" onclick="attack('punch')">👊 PUNCH</button>
+<button class="atk" onclick="attack('kick')">🦵 KICK</button>
+<button class="kiBtn" onclick="kiBlast()">🔵 KI 15</button>
+<button class="kiBtn" onclick="kame()">🌊 KAME 50</button>
+<button class="ultraBtn" onclick="transform()">🟡 TRANSFORM</button>
+<button class="ultraBtn" onclick="spirit()">💥 SPIRIT 100</button>
+</div>
+</div>
+<div class="small">
+Hold ⚡ CHARGE to build Ki. 50 Ki = Super Saiyan, 100 Ki = Ultra Instinct.<br>
+Block reduces damage. Dash gets close fast. Kame needs 50 Ki, Spirit Bomb needs 100 Ki.
+</div>
+
+<script>
+let p={x:70,hp:100,ki:30,form:0,busy:false};
+let c={x:0,hp:100,ki:30,form:0,busy:false};
+let keys={},gameOver=false;
+const arena=document.getElementById('arena');
+const player=document.getElementById('player');
+const cpu=document.getElementById('cpu');
+const msg=document.getElementById('msg');
+function cpuStart(){c.x=arena.clientWidth-162;draw()}
+function sound(f){
+ try{
+  let a=new AudioContext(),o=a.createOscillator(),g=a.createGain();
+  o.frequency.value=f;o.connect(g);g.connect(a.destination);
+  g.gain.value=.1;o.start();
+  g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.25);
+  o.stop(a.currentTime+.25);
+ }catch(e){}
+}
+function formName(f){return f===2?'🌌 Ultra Instinct':f===1?'🟡 Super Saiyan':'Base'}
+function draw(){
+ player.style.left=p.x+'px';
+ cpu.style.left=c.x+'px';cpu.style.right='auto';
+ document.getElementById('playerHp').style.width=Math.max(0,p.hp)+'%';
+ document.getElementById('cpuHp').style.width=Math.max(0,c.hp)+'%';
+ document.getElementById('playerKi').style.width=p.ki+'%';
+ document.getElementById('cpuKi').style.width=c.ki+'%';
+ document.getElementById('playerForm').textContent=formName(p.form);
+ document.getElementById('cpuForm').textContent=formName(c.form);
+ player.className='fighter'+(p.form===2?' ultra':p.form===1?' super':'')+(keys.charge?' charging':'');
+ cpu.className='fighter'+(c.form===2?' ultra':c.form===1?' super':'');
+ document.getElementById('playerHair').textContent=p.form===2?'⚪':p.form===1?'🟡':'⚫';
+ document.getElementById('cpuHair').textContent=c.form===2?'⚪':c.form===1?'🟡':'⚫';
+}
+function hold(k,v){keys[k]=v;draw()}
+function jump(){
+ if(gameOver||p.busy)return;
+ p.busy=true;player.style.bottom='210px';sound(500);
+ setTimeout(function(){player.style.bottom='92px';p.busy=false},380);
+}
+function dash(){
+ if(gameOver)return;
+ p.x=Math.min(c.x-82,p.x+120);sound(700);msg.textContent='💨 Dash! Now punch!';draw();
+}
+function distance(){return Math.abs((c.x)-(p.x+72))}
+function hurtCpu(dmg,text){
+ if(gameOver)return;
+ c.hp-=dmg;c.ki=Math.min(100,c.ki+8);
+ cpu.classList.add('hurt');sound(180);
+ msg.textContent=text+' CPU HP '+Math.max(0,Math.round(c.hp));
+ setTimeout(draw,160);checkEnd();draw();
+}
+function hurtPlayer(dmg,text){
+ if(gameOver)return;
+ if(keys.block){dmg=Math.ceil(dmg/4);text='🛡️ Blocked! '+text}
+ if(p.form===2&&Math.random()<.35){msg.textContent='🌌 Ultra Instinct dodge!';sound(900);return}
+ p.hp-=dmg;p.ki=Math.min(100,p.ki+8);
+ player.classList.add('hurt');sound(150);
+ msg.textContent=text+' Your HP '+Math.max(0,Math.round(p.hp));
+ setTimeout(draw,160);checkEnd();draw();
+}
+function attack(type){
+ if(gameOver||p.busy)return;
+ p.busy=true;
+ player.classList.add(type);sound(type==='punch'?350:280);
+ setTimeout(function(){player.classList.remove(type);p.busy=false;draw()},260);
+ if(distance()<95){
+  let base=type==='punch'?6:9;
+  hurtCpu(base+p.form*3,type==='punch'?'👊 Punch hit!':'🦵 Kick hit!');
+ }else{
+  msg.textContent='Too far bro, dash closer 💨';
+ }
+}
+setInterval(function(){
+ if(gameOver)return;
+ if(keys.left)p.x=Math.max(8,p.x-7);
+ if(keys.right)p.x=Math.min(arena.clientWidth-100,p.x+7);
+ if(keys.charge){
+  p.ki=Math.min(100,p.ki+2);
+  if(p.ki>=100)msg.textContent='💥 100 KI! Spirit Bomb ready!';
+  else if(p.ki>=50)msg.textContent='🟡 50+ KI! Transform or Kame ready!';
+ }
+ draw();
+},50);
+addEventListener('keydown',function(e){
+ if(e.key==='ArrowLeft')keys.left=true;
+ if(e.key==='ArrowRight')keys.right=true;
+ if(e.key==='ArrowUp')jump();
+ if(e.key==='a')attack('punch');
+ if(e.key==='s')attack('kick');
+ if(e.key==='d')kiBlast();
+});
+addEventListener('keyup',function(e){
+ if(e.key==='ArrowLeft')keys.left=false;
+ if(e.key==='ArrowRight')keys.right=false;
+});
+cpuStart();draw();
+function kiBlast(){
+ if(gameOver||p.ki<15){msg.textContent='Need 15 Ki, hold CHARGE ⚡';return}
+ p.ki-=15;sound(850);draw();
+ let b=document.createElement('div');b.className='blast';
+ b.style.left=(p.x+78)+'px';b.style.bottom='190px';
+ arena.appendChild(b);
+ let x=p.x+78;
+ let move=setInterval(function(){
+  x+=18;b.style.left=x+'px';
+  if(x>=c.x){clearInterval(move);b.remove();hurtCpu(8+p.form*3,'🔵 Ki blast hit!')}
+  if(x>arena.clientWidth){clearInterval(move);b.remove()}
+ },30);
+}
+function cpuKiBlast(){
+ if(gameOver||c.ki<15)return;
+ c.ki-=15;sound(750);draw();
+ let b=document.createElement('div');b.className='blast';
+ b.style.left=(c.x-20)+'px';b.style.bottom='190px';
+ arena.appendChild(b);
+ let x=c.x-20;
+ let move=setInterval(function(){
+  x-=16;b.style.left=x+'px';
+  if(x<=p.x+72){clearInterval(move);b.remove();hurtPlayer(8+c.form*3,'🔵 CPU Ki blast!')}
+  if(x<-40){clearInterval(move);b.remove()}
+ },30);
+}
+function kame(){
+ if(gameOver||p.ki<50){msg.textContent='Need 50 Ki for KAME 🌊 Charge first';return}
+ p.ki-=50;p.busy=true;sound(300);
+ msg.textContent='🌊 KAAAMEEE... HAAAMEEE... HAAAA!!!';
+ player.classList.add('charging');draw();
+ setTimeout(function(){
+  let beam=document.createElement('div');beam.className='kame';
+  beam.style.left=(p.x+80)+'px';beam.style.bottom='178px';
+  beam.style.width=Math.max(60,c.x-p.x-60)+'px';
+  arena.appendChild(beam);sound(1100);
+  hurtCpu(22+p.form*6,'🌊 KAMEHAMEHA!!!');
+  setTimeout(function(){beam.remove();p.busy=false;draw()},650);
+ },650);
+}
+function transform(){
+ if(gameOver)return;
+ if(p.ki>=100&&p.form<2){
+  p.form=2;p.ki-=40;sound(1200);
+  msg.textContent='🌌 ULTRA INSTINCT!!! Dodge chance + power up!';
+ }else if(p.ki>=50&&p.form<1){
+  p.form=1;p.ki-=25;sound(1000);
+  msg.textContent='🟡 SUPER SAIYAN!!! Power up!';
+ }else if(p.form>=2){
+  msg.textContent='Already Ultra Instinct 🌌';
+ }else{
+  msg.textContent='Need 50 Ki to transform, 100 for Ultra ⚡';
+ }
+ draw();
+}
+function cpuTransform(){
+ if(c.ki>=100&&c.form<2){c.form=2;c.ki-=40;msg.textContent='🌌 CPU Ultra Instinct! Careful bro!'}
+ else if(c.ki>=50&&c.form<1){c.form=1;c.ki-=25;msg.textContent='🟡 CPU Super Saiyan!'}
+ draw();
+}
+function spirit(){
+ if(gameOver||p.ki<100){msg.textContent='Need 100 Ki for SPIRIT BOMB 💥';return}
+ p.ki=0;p.busy=true;
+ msg.textContent='🙌 Lend me your energy... SPIRIT BOMB!';
+ let sb=document.getElementById('spiritBomb');
+ sb.classList.remove('on');void sb.offsetWidth;sb.classList.add('on');
+ sound(220);setTimeout(function(){sound(440)},500);setTimeout(function(){sound(880)},1100);
+ draw();
+ setTimeout(function(){
+  sb.style.transition='all .55s';
+  sb.style.left=(c.x+45)+'px';sb.style.top='150px';
+  sound(1300);
+  setTimeout(function(){
+   hurtCpu(38,'💥💥 SPIRIT BOMB EXPLOSION!!!');
+   sb.classList.remove('on');sb.style.transition='none';
+   sb.style.left='50%';sb.style.top='28px';
+   p.busy=false;draw();
+  },560);
+ },1650);
+}
+function checkEnd(){
+ if(c.hp<=0&&!gameOver){
+  gameOver=true;c.hp=0;
+  cpu.style.transform='scaleX(-1) rotate(88deg)';
+  cpu.style.bottom='55px';
+  msg.innerHTML='🏆 YOU WIN ULTRA KING!!!<br><button onclick="location.reload()">🔄 Fight Again</button>';
+  sound(1400);draw();
+ }
+ if(p.hp<=0&&!gameOver){
+  gameOver=true;p.hp=0;
+  player.style.transform='rotate(-88deg)';
+  player.style.bottom='55px';
+  msg.innerHTML='💀 CPU WINS... Charge more, block more bro<br><button onclick="location.reload()">🔄 Rematch</button>';
+  sound(120);draw();
+ }
+}
+/* CPU BRAIN */
+setInterval(function(){
+ if(gameOver||c.busy)return;
+ c.ki=Math.min(100,c.ki+3);
+ let d=distance();
+ let roll=Math.random();
+
+ if(c.ki>=50&&c.form===0&&roll<.45){cpuTransform();return}
+ if(c.ki>=100&&c.form===1&&roll<.45){cpuTransform();return}
+
+ if(d>260){
+  if(roll<.55)c.x=Math.max(p.x+82,c.x-55);
+  else if(c.ki>=15)cpuKiBlast();
+  else msg.textContent='CPU charging Ki ⚡';
+ }else if(d>110){
+  if(roll<.65)c.x=Math.max(p.x+82,c.x-48);
+  else if(c.ki>=15)cpuKiBlast();
+ }else{
+  if(roll<.42){
+   cpu.classList.add('punch');sound(320);
+   setTimeout(function(){cpu.classList.remove('punch');draw()},260);
+   hurtPlayer(6+c.form*3,'👊 CPU punch!');
+  }else if(roll<.68){
+   cpu.classList.add('kick');sound(260);
+   setTimeout(function(){cpu.classList.remove('kick');draw()},260);
+   hurtPlayer(9+c.form*3,'🦵 CPU kick!');
+  }else if(roll<.82){
+   c.x=Math.min(arena.clientWidth-100,c.x+70);
+   msg.textContent='CPU dashed back 💨';
+  }else{
+   c.ki=Math.min(100,c.ki+14);
+   msg.textContent='CPU charging ⚡ Stop him!';
+  }
+ }
+ draw();
+},850);
+
+/* CPU jumps sometimes */
+setInterval(function(){
+ if(gameOver||Math.random()>.35)return;
+ cpu.style.bottom='210px';
+ setTimeout(function(){if(!gameOver)cpu.style.bottom='92px'},380);
+},2600);
+
+addEventListener('resize',function(){
+ c.x=Math.min(c.x,arena.clientWidth-100);
+ p.x=Math.min(p.x,arena.clientWidth-100);
+ draw();
+});
+draw();
+</script>
+</body></html>
